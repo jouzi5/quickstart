@@ -1,0 +1,79 @@
+= Remote configuration sources (Consul / Nacos / Apollo)
+
+This quickstart addition provides three implementations of a MicroProfile Config
+ConfigSource backed by remote configuration systems: Consul, Nacos and Apollo.
+
+Files added:
+* Java sources: org.wildfly.quickstarts.microprofile.config.remote.*
+* Service loader: src/main/resources/META-INF/services/org.eclipse.microprofile.config.spi.ConfigSourceProvider
+
+Environment variables (choose the system you want to use):
+
+- Consul
+  * CONSUL_HOST (required)
+  * CONSUL_PORT (optional, default 8500)
+  * CONSUL_KEY_PREFIX (optional, prefix to fetch)
+  * CONSUL_TOKEN (optional)
+
+- Nacos
+  * NACOS_SERVER (required, e.g. http://nacos:8848)
+  * NACOS_DATA_IDS (comma separated dataIds, default "application")
+  * NACOS_GROUP (optional, default DEFAULT_GROUP)
+
+- Apollo
+  * APOLLO_META (required, Apollo meta server URL)
+  * APOLLO_APPID (optional)
+  * APOLLO_CLUSTER (optional)
+  * APOLLO_NAMESPACE (optional, default "application")
+
+Common:
+* REMOTE_CONFIG_REFRESH_SEC - refresh interval in seconds (default 15)
+
+Usage:
+1. Set the appropriate environment variables for the system you want to use.
+2. Deploy the microprofile-config quickstart to WildFly / Jakarta EE server.
+3. Inject using MicroProfile Config as usual. To get latest values at runtime
+   use Provider<T> or call getProperty from MicroProfile Config and the
+   underlying ConfigSource will be refreshed periodically.
+
+Dependencies
+-----------
+The implementations use official clients. Add these dependencies to the module
+pom where appropriate (examples):
+
+- Consul (ecwid consul-api):
+<dependency>
+  <groupId>com.ecwid.consul</groupId>
+  <artifactId>consul-api</artifactId>
+  <version>1.4.5</version>
+</dependency>
+
+- Nacos client:
+<dependency>
+  <groupId>com.alibaba.nacos</groupId>
+  <artifactId>nacos-client</artifactId>
+  <version>2.2.3</version>
+</dependency>
+
+- Apollo client:
+<dependency>
+  <groupId>com.ctrip.framework.apollo</groupId>
+  <artifactId>apollo-client</artifactId>
+  <version>1.9.1</version>
+</dependency>
+
+- Jackson (for JSON parsing if needed):
+<dependency>
+  <groupId>com.fasterxml.jackson.core</groupId>
+  <artifactId>jackson-databind</artifactId>
+  <version>2.15.2</version>
+</dependency>
+
+Production notes
+---------------
+- Prefer SDK/listener-based notifications (Nacos/Apollo clients provide listeners)
+  instead of short polling for lower latency and load.
+- Secure connections with TLS and token/ACLs; provide secrets via server-side
+  vaults or Kubernetes secrets rather than embedding in images.
+- Expose metrics and logs for fetch latency and errors.
+
